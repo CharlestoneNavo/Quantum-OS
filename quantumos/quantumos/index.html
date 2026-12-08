@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QuantumOS – Operating System Simulator</title>
+<link rel="icon" href="assets/icons/favicon.svg"><link rel="stylesheet" href="css/style.css">
+</head><body><div class="app">
+<nav class="nav" aria-label="Main">
+  <div class="brand"><span class="logo"></span><b>QuantumOS</b></div>
+  <a href="#dashboard" data-v="dashboard">Dashboard</a><a href="#processes" data-v="processes">Processes</a>
+  <a href="#simulator" data-v="simulator">Simulator</a><a href="#statistics" data-v="statistics">Statistics</a>
+  <a href="#logs" data-v="logs">Event log</a><a href="#learn" data-v="learn">Learn</a>
+  <p class="foot">University Computing Laboratory</p>
+</nav>
+<main>
+<header class="top"><h1 id="title"></h1><span class="badge" id="cpuBadge"></span></header>
+
+<section class="view" id="v-dashboard">
+  <div class="cards">
+    <div class="card"><span>Simulation time</span><b id="mTime"></b></div>
+    <div class="card"><span>CPU status</span><b id="mCpu"></b></div>
+    <div class="card wide"><span>Scheduling algorithm</span><b id="mAlgo"></b></div>
+    <div class="card"><span>Total processes</span><b id="mTotal"></b></div>
+    <div class="card"><span>Completed</span><b id="mDone"></b></div>
+    <div class="card"><span>Waiting</span><b id="mWait"></b></div>
+    <div class="card"><span>Avg waiting time</span><b id="mAWT"></b></div>
+    <div class="card"><span>Avg turnaround time</span><b id="mATAT"></b></div>
+    <div class="card"><span>CPU utilization</span><b id="mUtil"></b></div>
+  </div>
+  <div class="split">
+    <div class="panel"><h2>CPU activity (last 40 time units)</h2><div class="strip" id="strip"></div>
+      <h2>Ready queue</h2><div id="dashQueue"></div></div>
+    <div class="panel center"><h2>Utilization</h2><div class="ring" id="ring"></div>
+      <a class="btn" href="#simulator">Open simulator</a></div>
+  </div>
+</section>
+
+<section class="view" id="v-processes" hidden>
+  <form class="panel form" id="pform">
+    <label>Name<input id="fName" required maxlength="40" placeholder="e.g. Backup Job"></label>
+    <label>Arrival<input id="fAt" type="number" min="0" step="1" value="0"></label>
+    <label>Burst<input id="fBt" type="number" min="1" step="1" value="4"></label>
+    <label>Priority<input id="fPr" type="number" min="1" step="1" value="1"></label>
+    <div class="row"><button class="btn primary" id="pfSubmit">Add process</button><button type="button" class="btn" id="pfCancel" hidden>Cancel edit</button>
+    <button type="button" class="btn" id="bSample">Load sample processes</button><button type="button" class="btn danger" id="bClear">Reset process list</button></div>
+    <p class="err" id="pfErr"></p><p class="muted">PIDs are assigned automatically. A lower priority number means higher priority.</p>
+  </form>
+  <div class="panel scroll"><table><thead><tr><th>PID</th><th>Name</th><th>Arrival</th><th>Burst</th><th>Remaining</th><th>Priority</th><th>State</th><th></th></tr></thead><tbody id="ptable"></tbody></table></div>
+</section>
+
+<section class="view" id="v-simulator" hidden>
+  <div class="panel form">
+    <label>Algorithm<select id="algo"></select></label>
+    <label id="quantumRow">Time quantum<input id="quantum" type="number" min="1" step="1" value="2"></label>
+    <label>Speed<input id="speed" type="range" min="1" max="5" value="3"></label>
+    <div class="row"><button class="btn primary" id="bStart">Start</button><button class="btn" id="bPause">Pause</button><button class="btn" id="bResume">Resume</button>
+    <button class="btn" id="bStep">Step forward</button><button class="btn" id="bAll">Run to end</button><button class="btn danger" id="bReset">Reset</button></div>
+    <p class="muted" id="simStatus" role="status"></p>
+  </div>
+  <div class="panel"><h2>Gantt chart</h2><div class="gwrap" id="gantt"></div><h2>Ready queue</h2><div id="simQueue"></div></div>
+</section>
+
+<section class="view" id="v-statistics" hidden>
+  <div class="panel" id="statEmpty"><p>Statistics appear once a simulation finishes.</p>
+    <p class="muted">Go to the simulator and press Run to end, or step through to the last time unit.</p><a class="btn primary" href="#simulator">Open simulator</a></div>
+  <div id="statBody" hidden><div class="cards" id="statCards"></div>
+    <div class="panel scroll"><table><thead><tr><th>PID</th><th>Name</th><th>Arrival</th><th>Burst</th><th>Completion</th><th>Turnaround</th><th>Waiting</th><th>Response</th></tr></thead><tbody id="rtable"></tbody></table></div></div>
+</section>
+
+<section class="view" id="v-logs" hidden><div class="panel"><ul class="log" id="log"></ul></div></section>
+
+<section class="view learn" id="v-learn" hidden>
+  <div class="panel"><h2>What is an operating system?</h2><p>An operating system (OS) is the software that manages a computer's hardware and shares it among programs. It handles processes, memory, files and devices so applications don't have to.</p>
+  <h2>What is CPU scheduling?</h2><p>A CPU runs one process at a time per core. The scheduler decides which ready process gets the CPU next, aiming for low waiting time, good utilization and fairness.</p></div>
+  <div class="panel"><h2>The algorithms</h2>
+  <p><b>FCFS</b> runs processes in arrival order. Simple, but a long job delays everything behind it (convoy effect).</p>
+  <p><b>SJF (non-preemptive)</b> picks the ready process with the shortest burst and lets it finish. It gives the lowest average waiting time among non-preemptive methods, but long jobs may starve.</p>
+  <p><b>SRTF (preemptive SJF)</b> re-checks every time unit and switches to any process with less remaining time than the running one.</p>
+  <p><b>Priority (non-preemptive)</b> picks the highest-priority ready process (lowest number) and lets it finish.</p>
+  <p><b>Priority (preemptive)</b> switches immediately when a higher-priority process arrives. Low-priority jobs can starve.</p>
+  <p><b>Round Robin</b> gives each process a fixed time quantum in a circular queue. It is fair and responsive; a very small quantum wastes time on context switches, a very large one behaves like FCFS.</p></div>
+  <div class="panel"><h2>Process Control Block (PCB)</h2><p>The PCB is the OS's record for a process: PID, state (New, Ready, Running, Terminated), program counter, CPU registers, priority, scheduling info, memory and I/O information.</p>
+  <h2>Context switching</h2><p>When the CPU changes from one process to another, the OS saves the old process's state in its PCB and loads the next one's. This is pure overhead: no useful work happens during it.</p></div>
+  <div class="panel"><h2>Formulas</h2><p>Turnaround Time = Completion Time − Arrival Time</p><p>Waiting Time = Turnaround Time − Burst Time</p><p>Response Time = First CPU time − Arrival Time</p>
+  <p>CPU Utilization = Busy time ÷ Total time × 100</p><p>Throughput = Processes completed ÷ Total time</p></div>
+</section>
+</main></div>
+<script src="js/scheduler.js"></script><script src="js/simulation.js"></script><script src="js/visualization.js"></script><script src="js/app.js"></script>
+</body></html>
